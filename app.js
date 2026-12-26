@@ -1,5 +1,5 @@
 (() => {
-  const VERSION = '3.1.0.0919';
+  const VERSION = '3.2.0.1520';
   const KEY = 'lista-reyes-v1';
   const SYNC_KEY = 'lista-reyes-sync';
   // URL de la Realtime Database de Firebase (sin barra final), p. ej. https://xxxx-default-rtdb.europe-west1.firebasedatabase.app
@@ -112,6 +112,7 @@
   try { ui = { ...ui, ...JSON.parse(localStorage.getItem(UI_KEY)) }; } catch {}
   const saveUi = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch {} };
   let shopFilter = 'ship';
+  let allFilter = 'all';
   let filtersOpen = false;
   let editing = null; // {ownerId, giftId|null}
   let pickedCats = new Set();
@@ -122,6 +123,8 @@
   const isBought = g => g.status === 'store' || g.status === 'online' || g.status === 'received';
   const isDone = g => g.status === 'store' || g.status === 'received';
   const isIdea = g => !g.status || g.status === 'idea';
+  // Solo se empaqueta lo que ya está en casa; si el regalo vuelve a idea, la marca se conserva pero no cuenta.
+  const isPacked = g => !!g.packed && isDone(g);
 
   function matches(g) {
     const st = $('#f-status').value, c = $('#f-cat').value;
@@ -182,6 +185,11 @@
   const ST_NEXT = { none: 'Marcar como comprado', idea: 'Marcar como comprado', buy: 'Marcar como recibido', done: 'Volver a idea' };
   const nextStatus = g => ({ none: 'store', idea: 'store', buy: 'received', done: 'idea' })[stKind(g)];
   const stBtn = g => { const k = stKind(g); return `<button class="st ${k}" data-act="cycle" title="${ST_NEXT[k]}" aria-label="${ST_NEXT[k]}">${ST_ICON[k]}</button>`; };
+  const packBtn = (g, text) => {
+    if (!isDone(g)) return '';
+    const on = isPacked(g), t = on ? 'Empaquetado (pulsa para desmarcar)' : 'Marcar como empaquetado';
+    return `<button class="pk ${on ? 'on' : ''}" data-act="pack" aria-pressed="${on}" title="${t}" aria-label="${text ? '' : 'Empaquetado: '}${esc(g.name)}${text ? (on ? ': empaquetado' : ': sin empaquetar') : ''}">🎀${text ? `<span>${on ? 'Empaquetado' : 'Sin empaquetar'}</span>` : ''}</button>`;
+  };
 
   function giftMeta(g, lead = '') {
     const buyer = g.buyer && live(state.buyers).find(b => b.id === g.buyer);
@@ -193,7 +201,7 @@
     return (bits ? `<div class="mt">${bits}</div>` : '') + (cats || dupTag ? `<div class="pills">${cats}${dupTag}</div>` : '');
   }
   const giftRow = g => `<div class="gr ${stKind(g)}" data-id="${g.id}">${giftTile(g)}
-    <div class="gbody" data-act="edit" role="button" tabindex="0" aria-label="Editar ${esc(g.name)}"><div class="nm">${esc(g.name)}</div>${giftMeta(g)}</div>${stBtn(g)}</div>`;
+    <div class="gbody" data-act="edit" role="button" tabindex="0" aria-label="Editar ${esc(g.name)}"><div class="nm">${esc(g.name)}</div>${giftMeta(g)}</div>${packBtn(g)}${stBtn(g)}</div>`;
 
   const GROUPS = [['Por comprar', g => isIdea(g)], ['En camino', g => g.status === 'online'], ['Listos', isDone]];
 
@@ -243,11 +251,11 @@
     if (!os.length) return `<div class="empty">Aún no hay personas.<br><button class="primary" data-act="add-owner">＋ Añadir persona</button></div>`;
     const info = os.map(x => ({ x, ...stats(x.id, gifts) }));
     const open = info.filter(i => !i.x.fin), ideas = open.reduce((n, i) => n + i.ideas.length, 0), ship = open.reduce((n, i) => n + i.ship.length, 0);
-    const all = info.reduce((n, i) => n + i.gs.length, 0), ready = info.reduce((n, i) => n + i.done, 0);
+    const all = info.reduce((n, i) => n + i.gs.length, 0), ready = info.reduce((n, i) => n + i.done, 0), packed = info.reduce((n, i) => n + i.gs.filter(isPacked).length, 0);
     const rk = reyes(), gpct = all ? Math.round(ready / all * 100) : 0;
     const when = rk.days === 0 ? '¡Hoy son los Reyes! 👑' : rk.days === 1 ? 'Mañana son los Reyes 👑' : `${rk.days} días para los Reyes`;
     const line = open.length
-      ? `${ready} de ${all} listos · ${ideas} por comprar · ${ship} en camino`
+      ? `${ready} de ${all} listos · ${ideas} por comprar · ${ship} en camino · 🎀 ${packed} de ${ready} empaquetados`
       : `6 de enero · ¡Ya has terminado con todas las personas!`;
     const big = `<div class="big ${open.length ? '' : 'ok'}"><i>${open.length ? '🎁' : '🎉'}</i><div class="bgrow"><b>${when}</b><span>${line}</span><em class="bbar"><u style="width:${gpct}%"></u></em></div></div>`;
     const card = i => {
@@ -269,7 +277,7 @@
   // Una fila de la lista por persona: avatar, nombre y a la derecha estado o botones de compra.
   const personRow = (g, o) => `<div class="gr ${stKind(g)}" data-id="${g.id}">${avatar(o, true)}
     <div class="gbody" data-act="edit" role="button" tabindex="0" aria-label="Editar ${esc(g.name)}"><div class="nm">${esc(g.name)}</div>${giftMeta(g, 'para ' + esc(o.name))}</div>
-    ${isIdea(g) ? `<div class="qbtns"><button data-act="setst" data-s="store">Tienda</button><button data-act="setst" data-s="online">Online</button></div>` : stBtn(g)}</div>`;
+    ${isIdea(g) ? `<div class="qbtns"><button data-act="setst" data-s="store">Tienda</button><button data-act="setst" data-s="online">Online</button></div>` : packBtn(g) + stBtn(g)}</div>`;
 
   // --- Pantalla «Ideas»: todo lo que aún no está comprado ---
   function ideasHtml(os, gifts) {
@@ -293,6 +301,25 @@
     return `<div class="fchips">${chips}</div>${rows ? `<div class="shoplist">${rows}</div>` : `<div class="empty">${none}</div>`}`;
   }
 
+  // --- Pantalla «Todo»: listado completo con regalo, persona, lista a la que pertenece, estado y empaquetado ---
+  function allHtml(os, gifts) {
+    const all = os.flatMap(o => gifts.filter(g => g.child === o.id).map(g => ({ g, o })));
+    const topack = all.filter(({ g }) => isDone(g) && !isPacked(g)), packed = all.filter(({ g }) => isPacked(g));
+    const list = allFilter === 'topack' ? topack : allFilter === 'packed' ? packed : all;
+    const chips = [['all', `Todos · ${all.length}`], ['topack', `Por empaquetar · ${topack.length}`], ['packed', `🎀 Empaquetados · ${packed.length}`]]
+      .map(([k, l]) => `<button class="${allFilter === k ? 'on' : ''}" data-act="allf" data-f="${k}" aria-pressed="${allFilter === k}">${l}</button>`).join('');
+    const rows = list.map(({ g, o }) => `<div class="gr arow" data-id="${g.id}">
+      <div class="gbody anm" data-act="edit" role="button" tabindex="0" aria-label="Editar ${esc(g.name)}">${esc(g.name)}</div>
+      <div class="awho">${avatar(o, true)}<span>${esc(o.name)}</span></div>
+      <div class="alist">${esc(o.gname)}</div>
+      <div class="ast"><span class="stt ${stKind(g)}">${(STATUSES.find(([k]) => k === g.status) || [0, 'Sin estado'])[1]}</span></div>
+      <div class="apk">${packBtn(g, true)}</div></div>`).join('');
+    const none = !all.length ? 'Aún no hay regalos' : allFilter === 'topack' ? 'No hay nada pendiente de empaquetar' : 'Aún no hay nada empaquetado';
+    return `<div class="fchips">${chips}</div>` + (rows
+      ? `<div class="atable"><div class="ahead"><span>Regalo</span><span>Para</span><span>Lista</span><span>Estado</span><span>Empaquetado</span></div>${rows}</div>`
+      : `<div class="empty">${none}</div>`);
+  }
+
   // --- Dibujar ---
   let tabsLeft = 0;
   function render(top) {
@@ -309,8 +336,8 @@
     const os = owners(), gifts = live(state.gifts);
     if (!os.some(x => x.id === ui.owner)) ui.owner = os[0]?.id || null;
     if (ui.view === 'shop') ui.view = 'ship'; // nombre antiguo de la pantalla
-    if (!['home', 'gifts', 'ideas', 'ship'].includes(ui.view)) ui.view = 'home';
-    board.innerHTML = ui.view === 'home' ? homeHtml(os, gifts) : ui.view === 'ideas' ? ideasHtml(os, gifts) : ui.view === 'ship' ? shipHtml(os, gifts) : giftsHtml(os, gifts);
+    if (!['home', 'gifts', 'ideas', 'ship', 'all'].includes(ui.view)) ui.view = 'home';
+    board.innerHTML = ui.view === 'home' ? homeHtml(os, gifts) : ui.view === 'ideas' ? ideasHtml(os, gifts) : ui.view === 'ship' ? shipHtml(os, gifts) : ui.view === 'all' ? allHtml(os, gifts) : giftsHtml(os, gifts);
 
     document.querySelectorAll('#nav [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === ui.view));
     const pend = gifts.filter(g => isIdea(g) && os.some(x => x.id === g.child)).length;
@@ -363,6 +390,11 @@
     g.status = s; touch(g); save(); render();
     toast('Estado actualizado', () => { g.status = prev; touch(g); save(); render(); });
   }
+  function togglePacked(g) {
+    const flip = () => { g.packed = !g.packed; touch(g); save(); render(); };
+    flip();
+    toast(g.packed ? 'Empaquetado 🎀' : 'Marcado como sin empaquetar', flip);
+  }
   function toggleFin(item) {
     item.fin = !item.fin; touch(item); save(); render();
     toast(item.fin ? `Terminado con ${item.name} ✔` : `${item.name} vuelve a pendiente`, () => { item.fin = !item.fin; touch(item); save(); render(); });
@@ -381,6 +413,7 @@
     if (act === 'add-owner') return openAdd();
     if (act === 'mode') { ui.mode = btn.dataset.m; saveUi(); return render(); }
     if (act === 'shopf') { shopFilter = btn.dataset.f; return render(); }
+    if (act === 'allf') { allFilter = btn.dataset.f; return render(); }
     if (act === 'fin') return cur && toggleFin(cur.o);
     if (act === 'edit-owner') return cur && openOwner(cur.kind, cur.id);
     if (!g) return;
@@ -391,6 +424,7 @@
       save(); render();
       return toast('Aviso quitado', () => { group.forEach(x => { x.nodup = false; touch(x); }); save(); render(); });
     }
+    if (act === 'pack') return togglePacked(g);
     if (act === 'cycle') return setGiftStatus(g, nextStatus(g));
     if (act === 'setst') return setGiftStatus(g, btn.dataset.s);
   });
@@ -426,6 +460,7 @@
   const setFormStatus = v => {
     form.status.value = v;
     document.querySelectorAll('#gift-status [data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === v));
+    $('#gift-packed').hidden = !isDone({ status: v });
   };
   $('#gift-status').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) setFormStatus(b.dataset.s); });
   function fillBuyers(val) {
@@ -457,6 +492,7 @@
     if (g) {
       form.name.value = g.name; form.store.value = g.store || ''; form.link.value = g.link || '';
       form.notes.value = g.notes || '';
+      form.packed.checked = !!g.packed;
     }
     setFormStatus(g?.status || 'idea');
     showDup();
@@ -473,7 +509,7 @@
     e.preventDefault();
     const data = {
       name: form.name.value.trim(), store: form.store.value.trim(), link: form.link.value.trim(), notes: form.notes.value.trim(),
-      status: form.status.value || 'idea', buyer: form.buyer.value, cats: [...pickedCats]
+      status: form.status.value || 'idea', buyer: form.buyer.value, cats: [...pickedCats], packed: form.packed.checked
     };
     if (dupIgnored) data.nodup = true;
     if (!data.name) return;

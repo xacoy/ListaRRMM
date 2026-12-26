@@ -290,3 +290,34 @@ input.emo{width:56px!important;text-align:center;flex:none;padding-left:4px!impo
 .warn{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between}
 .warn .linkbtn{color:var(--id);text-decoration:underline;font-weight:700;font-size:.8rem;padding:0}
 button.tag{border:0;cursor:pointer;font-family:inherit}
+
+/* Empaquetado */
+.pk{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:38px;height:38px;padding:0;border:2px dashed color-mix(in srgb,var(--muted) 55%,transparent);background:transparent;color:var(--muted);font-size:1rem}
+.pk:not(.on){filter:grayscale(1)}
+.pk.on{border:2px solid var(--accent);background:var(--accent-soft);color:var(--accent)}
+.pk span{font-size:.75rem;font-weight:700;white-space:nowrap}
+.kc .pk{width:34px;height:34px}
+dialog .pkcheck{display:flex;align-items:center;gap:8px;color:var(--text);font-weight:600;cursor:pointer}
+.pkcheck input{width:20px;height:20px;margin:0}
+
+/* Listado completo: tarjetas compactas en el móvil, tabla en pantallas anchas */
+.ahead{display:none}
+.arow{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:12px}
+.anm{grid-column:1/-1;font-weight:600;word-break:break-word}
+.awho{display:flex;align-items:center;gap:8px;min-width:0;font-size:.9rem}
+.awho>span:last-child{min-width:0;word-break:break-word}
+.awho .av{width:26px;height:26px;font-size:.75rem}
+.alist{color:var(--muted);font-size:.8rem;text-align:right;word-break:break-word}
+.apk{text-align:right}
+.arow .pk{width:auto;height:34px;padding:0 12px}
+.stt{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--line);color:var(--muted)}
+.stt.idea{background:var(--idb);color:var(--id)}
+.stt.buy{background:var(--blb);color:var(--bl)}
+.stt.done{background:var(--okb);color:var(--ok)}
+@media (min-width:768px){
+  .ahead,.arow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,1fr) 180px 150px;gap:12px;align-items:center}
+  .ahead{padding:4px 14px 6px;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .arow{padding:8px 14px;margin-bottom:6px}
+  .anm{grid-column:auto}
+  .alist,.apk{text-align:left}
+}

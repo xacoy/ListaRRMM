@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Reyes">
-<link rel="stylesheet" href="style.css?v=31">
+<link rel="stylesheet" href="style.css?v=32">
 </head>
 <body>
 <header class="top">
@@ -72,6 +72,7 @@
       <button type="button" data-s="received"><b>📦</b>Recibido</button>
     </div>
     <input type="hidden" name="status" value="idea">
+    <label id="gift-packed" class="pkcheck" hidden><input type="checkbox" name="packed"> 🎀 Empaquetado</label>
     <fieldset><legend>Categorías</legend><div id="gift-cats" class="chips"></div></fieldset>
     <label>Lo compra <select name="buyer" class="sel"></select></label>
     <button type="button" id="buyer-names" class="linkbtn" hidden>¿Cómo os llamáis? Poner nombres</button>
@@ -155,10 +156,11 @@
   <button data-view="gifts"><b>🎁</b>Regalos</button>
   <button data-view="ideas"><b>💡</b>Ideas<i id="nav-badge-ideas" hidden></i></button>
   <button data-view="ship"><b>📦</b>En camino<i id="nav-badge-ship" hidden></i></button>
+  <button data-view="all"><b>📋</b>Todo</button>
 </nav>
 
 <div id="version" class="version" aria-hidden="true"></div>
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=31"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>

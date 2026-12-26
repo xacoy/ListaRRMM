@@ -17,6 +17,8 @@ fusionan cada pocos segundos (cada regalo/ficha/categoría tiene fecha de modifi
 - **Ficha de la persona** (edad, tallas, gustos, qué evitar): lápiz junto a su nombre.
 - **Aviso de duplicados** al añadir un regalo que ya está en otra lista (o en la misma).
 - **Icono del tipo** en cada regalo (según su categoría; se puede cambiar en Menú → Categorías) y el estado a la derecha.
+- **Empaquetado**: botón 🎀 en los regalos que ya están en casa (comprados en tienda o recibidos); también en su ficha de edición.
+- **Todo**: listado completo con el regalo, para quién es, a qué lista pertenece, su estado y si está empaquetado, con filtro de lo que falta por empaquetar.
 - **Instalable y sin conexión**: Menú → «Instalar como app». Los cambios hechos sin internet se sincronizan al volver la conexión.
 
 Publicación: GitHub Pages (Settings → Pages → Deploy from branch → `main` / root).
